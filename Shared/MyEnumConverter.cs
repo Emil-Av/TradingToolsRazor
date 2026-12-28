@@ -1,4 +1,5 @@
-﻿using SharedEnums.Enums;
+﻿using Shared.Enums;
+using SharedEnums.Enums;
 
 namespace Shared
 {
@@ -184,6 +185,33 @@ namespace Shared
             };
 
             return strategies[strategy];
+        }
+
+        // Parses a Symbol value as it's actually stored in the DB, i.e. ESymbol.ToString() ("DAX", "US500",
+        // "NASDAQ"). Older free-typed values (e.g. "NQ") won't match; callers fall back to a default
+        // selection in that case.
+        public static Result<ESymbol> SymbolFromString(string symbol)
+        {
+            try
+            {
+                return Result<ESymbol>.SuccessResult(Enum.Parse<ESymbol>(symbol));
+            }
+            catch
+            {
+                return Result<ESymbol>.ErrorResult($"Error converting the symbol from a string. Value given: {symbol}");
+            }
+        }
+
+        public static string SymbolFromEnum(ESymbol symbol)
+        {
+            Dictionary<ESymbol, string> symbols = new()
+            {
+                { ESymbol.DAX, "DAX" },
+                { ESymbol.US500, "US500" },
+                { ESymbol.NASDAQ, "NASDAQ" }
+            };
+
+            return symbols[symbol];
         }
     }
 }
